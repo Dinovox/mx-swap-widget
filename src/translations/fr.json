@@ -621,7 +621,7 @@
   "fees_collected_title": "Frais recyclés en liquidité",
   "fees_collected_deposits_one": "{{count}} dépôt",
   "fees_collected_deposits_other": "{{count}} dépôts",
-  "fees_collected_since": "LP créés par le contrat depuis le {{date}}, valeur au cours actuel.",
+  "fees_collected_hint": "LP créés par le contrat, valeur au cours actuel.",
   "pools_summary_amm": "AMM",
   "pools_summary_books": "Carnets",
   "pools_positions_lp": "Liquidité",

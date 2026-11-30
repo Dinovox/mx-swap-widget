@@ -621,7 +621,7 @@
   "fees_collected_title": "Fees recycled into liquidity",
   "fees_collected_deposits_one": "{{count}} deposit",
   "fees_collected_deposits_other": "{{count}} deposits",
-  "fees_collected_since": "LP created by the contract since {{date}}, valued at the current price.",
+  "fees_collected_hint": "LP created by the contract, valued at the current price.",
   "pools_summary_amm": "AMM",
   "pools_summary_books": "Order books",
   "pools_positions_lp": "Liquidity",

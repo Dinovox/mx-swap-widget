@@ -52,6 +52,9 @@ const STAKE_MIN_RAW = "1000000000000000";
 // observe again. Below it, observing changes little — the button stays
 // available but secondary.
 const STALE_OBSERVATION_SECONDS = 24 * 3600;
+// Smallest AMM / reference gap worth asking visitors to observe: below it the
+// gas outweighs what moving the reference changes on these amounts.
+const OBSERVE_MIN_GAP_BPS = 500;
 /** Token list long enough to get a search field. */
 const TOKEN_SEARCH_FROM = 8;
 type TokenGroup = "sell" | "deposit" | "observe" | "wait" | "blocked";
@@ -318,7 +321,7 @@ export const DexFees = () => {
   const lagsMarket = (tk: FeeTokenPreview) =>
     tk.spotPrice != null &&
     tk.refPrice != null &&
-    new BigNumber(tk.spotPrice).gt(new BigNumber(tk.refPrice).times(1 + (state?.premiumBps ?? 0) / 10_000));
+    new BigNumber(tk.spotPrice).gt(new BigNumber(tk.refPrice).times(1 + Math.max(state?.premiumBps ?? 0, OBSERVE_MIN_GAP_BPS) / 10_000));
   // LP deposits (compound, routed tokens) are put off once the AMM sits more
   // than max_price_deviation_bps under the reference. A drift past that
   // tolerance is worth an observation only if one would move the reference
@@ -330,7 +333,7 @@ export const DexFees = () => {
   const depositDrift = (o: Observation, maxDeviationBps: number, aboveCounts = true) => {
     if (o.spotPrice == null || o.refPrice == null || o.refUpdatedAt == null || new BigNumber(o.refPrice).isZero()) return false;
     const gap = new BigNumber(o.spotPrice).div(o.refPrice).minus(1);
-    return gap.abs().times(10_000).gt(maxDeviationBps) && (gap.gt(0) ? aboveCounts : nowSec() - o.refUpdatedAt >= (state?.maxDecaySeconds ?? 0));
+    return gap.abs().times(10_000).gt(Math.max(maxDeviationBps, OBSERVE_MIN_GAP_BPS)) && (gap.gt(0) ? aboveCounts : nowSec() - o.refUpdatedAt >= (state?.maxDecaySeconds ?? 0));
   };
   // A routed token's pool often pairs two volatile assets (USDC/VOXEGLD,
   // WBTC/VOXEGLD) that drift past the tolerance most days. While it warms up
@@ -754,11 +757,9 @@ export const DexFees = () => {
                   );
                 })}
               </ul>
-              {collected.since != null && (
-                <p className={hint} style={{ margin: 0 }}>
-                  {t("fees_collected_since", { date: new Date(collected.since * 1000).toLocaleDateString(i18n.language) })}
-                </p>
-              )}
+              <p className={hint} style={{ margin: 0 }}>
+                {t("fees_collected_hint")}
+              </p>
             </div>
           )}
 
