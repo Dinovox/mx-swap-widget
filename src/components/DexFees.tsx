@@ -221,13 +221,11 @@ export const DexFees = () => {
     const total = Math.ceil(Math.max(0, seconds) / 60);
     const h = Math.floor(total / 60);
     const m = total % 60;
+    // From a day on, days and hours: the minutes no longer tell anything.
+    if (h >= 24) return t("fees_duration_days", { d: Math.floor(h / 24), h: h % 24 });
     return h > 0 ? `${h} h ${m} min` : `${m} min`;
   };
   const inDuration = (at: number) => durationText(at - nowSec());
-  const longDuration = (seconds: number) => {
-    const hours = Math.ceil(Math.max(0, seconds) / 3600);
-    return hours >= 48 ? t("fees_duration_days", { d: Math.floor(hours / 24), h: hours % 24 }) : durationText(seconds);
-  };
   // Big amounts in compact form ("586,4 k"); small ones keep their decimals.
   const fmtShort = (raw: string, id: string) =>
     human(raw, id).gte(1000)
@@ -864,7 +862,7 @@ export const DexFees = () => {
                                         value: (
                                           <span title={t("fees_detail_eta_title")}>
                                             {t("fees_detail_eta_value", {
-                                              when: longDuration(compoundEta.at - nowSec()),
+                                              when: durationText(compoundEta.at - nowSec()),
                                               count: compoundEta.observations,
                                               every: durationText(compoundEta.windowSec),
                                             })}
@@ -1214,7 +1212,7 @@ export const DexFees = () => {
                                     <>
                                       <p className={hint} style={{ margin: 0 }}>
                                         {t("fees_cancel_stale_hint", {
-                                          age: longDuration(state.staleOrders.minAgeSeconds),
+                                          age: durationText(state.staleOrders.minAgeSeconds),
                                           pct: state.staleOrders.minSpotDeviationBps / 100,
                                         })}
                                       </p>
